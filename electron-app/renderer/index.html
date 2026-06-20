@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';"
+    />
+    <title>Intel 8085 — Computer Architecture Simulator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="brand">
+        <span class="logo">8085</span>
+        <div class="titles">
+          <h1>Computer Architecture Simulator</h1>
+          <p>Intel 8085 — desktop edition</p>
+        </div>
+      </div>
+
+      <div class="sim-controls" id="sim-controls">
+        <button id="btn-run" class="btn btn-run">▶ Run</button>
+        <button id="btn-step" class="btn">⤼ Step</button>
+        <button id="btn-stop" class="btn btn-stop" hidden>■ Stop</button>
+        <button id="btn-reset" class="btn btn-ghost">↺ Reset</button>
+        <label class="speed">
+          Speed
+          <select id="speed">
+            <option value="slow">Slow</option>
+            <option value="medium" selected>Medium</option>
+            <option value="fast">Fast</option>
+            <option value="max">Max</option>
+          </select>
+        </label>
+        <span id="run-state" class="run-state">idle</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- CPU -->
+      <section class="panel" id="panel-cpu">
+        <h2>Intel 8085 — CPU</h2>
+        <div class="reg-grid" id="reg-grid">
+          <div class="reg"><span class="reg-name">PC</span><span class="reg-val" id="r-PC">0x0000</span></div>
+          <div class="reg"><span class="reg-name">SP</span><span class="reg-val" id="r-SP">0x0000</span></div>
+          <div class="reg"><span class="reg-name">IR</span><span class="reg-val" id="r-IR">0x00</span></div>
+          <div class="reg"><span class="reg-name">FR</span><span class="reg-val" id="r-FR">0x00</span></div>
+        </div>
+
+        <h3>Registers</h3>
+        <div class="reg-grid small">
+          <div class="reg"><span class="reg-name">A</span><span class="reg-val" id="r-A">0x00</span></div>
+          <div class="reg"><span class="reg-name">B</span><span class="reg-val" id="r-B">0x00</span></div>
+          <div class="reg"><span class="reg-name">C</span><span class="reg-val" id="r-C">0x00</span></div>
+          <div class="reg"><span class="reg-name">D</span><span class="reg-val" id="r-D">0x00</span></div>
+          <div class="reg"><span class="reg-name">E</span><span class="reg-val" id="r-E">0x00</span></div>
+          <div class="reg"><span class="reg-name">H</span><span class="reg-val" id="r-H">0x00</span></div>
+          <div class="reg"><span class="reg-name">L</span><span class="reg-val" id="r-L">0x00</span></div>
+          <div class="reg"><span class="reg-name">TMP</span><span class="reg-val" id="r-TMP">0x00</span></div>
+        </div>
+
+        <h3>Flags</h3>
+        <div class="flags" id="flags">
+          <span class="flag" data-flag="S">S</span>
+          <span class="flag" data-flag="Z">Z</span>
+          <span class="flag" data-flag="AC">AC</span>
+          <span class="flag" data-flag="P">P</span>
+          <span class="flag" data-flag="CY">CY</span>
+        </div>
+
+        <h3>Buffers</h3>
+        <div class="reg-grid small">
+          <div class="reg"><span class="reg-name">AD0-AD7</span><span class="reg-val" id="r-AD">0x00</span></div>
+          <div class="reg"><span class="reg-name">A8-A15</span><span class="reg-val" id="r-AHI">0x00</span></div>
+        </div>
+
+        <div class="status-line">
+          <span id="bus-status" class="badge">Bus: —</span>
+          <span id="end-status" class="badge">End Program: FALSE</span>
+        </div>
+      </section>
+
+      <!-- MEMORY -->
+      <section class="panel" id="panel-memory">
+        <h2>Main Memory (RAM) <small id="mem-meta"></small></h2>
+        <div class="memory" id="memory"></div>
+        <p class="legend"><span class="pc-swatch"></span> = current Program Counter (PC)</p>
+      </section>
+
+      <!-- BUS -->
+      <section class="panel" id="panel-bus">
+        <h2>System Bus</h2>
+        <p class="muted">16-bit multiplexed bus &nbsp;(A8-A15 | AD0-AD7)</p>
+        <div class="bus">
+          <div class="bus-word"><span class="bus-label">A8-A15</span><span class="bus-val" id="bus-high">0x00</span></div>
+          <div class="bus-word"><span class="bus-label">AD0-AD7</span><span class="bus-val" id="bus-low">0x00</span></div>
+        </div>
+      </section>
+
+      <!-- ERRORS -->
+      <section class="panel" id="panel-logs">
+        <h2>Error Logs</h2>
+        <div class="status-code">
+          STATUS: <code id="status-code">00000000</code>
+        </div>
+        <p id="status-msg" class="status-msg ok">Program Operating Successfully. [POSITIVE]</p>
+        <h3>Assembler</h3>
+        <div id="asm-log" class="asm-log">No program assembled yet.</div>
+      </section>
+
+      <!-- PROGRAM EDITOR -->
+      <section class="panel wide" id="panel-editor">
+        <h2>Program Load</h2>
+
+        <div class="editor-controls">
+          <label>
+            Example
+            <select id="example-select"></select>
+          </label>
+          <label>
+            Sector
+            <input type="range" id="sector" min="0" max="1" value="0" />
+            <span id="sector-val" class="mono">0</span>
+          </label>
+          <button id="btn-open" class="btn btn-ghost">Open .asm…</button>
+          <button id="btn-save" class="btn btn-ghost">Save .asm…</button>
+        </div>
+
+        <textarea
+          id="source"
+          class="source"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+        ></textarea>
+
+        <div class="editor-actions">
+          <button id="btn-assemble" class="btn btn-run">⚙ Assemble &amp; Load</button>
+        </div>
+
+        <h3>Manual Load (machine code)</h3>
+        <div class="manual">
+          <input
+            type="text"
+            id="manual-hex"
+            class="mono"
+            placeholder="e.g. 3E0532..."
+            spellcheck="false"
+          />
+          <button id="btn-manual" class="btn btn-ghost">Manual Load</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
