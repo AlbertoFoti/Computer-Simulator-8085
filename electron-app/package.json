@@ -6,12 +6,17 @@
   "license": "SEE LICENSE IN ../README.md",
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
-    "start:no-sandbox": "electron . --no-sandbox",
-    "dev": "electron . --dev",
+    "start": "electron . --no-sandbox --disable-gpu",
+    "start:no-sandbox": "electron . --no-sandbox --disable-gpu",
+    "dev": "electron . --dev --no-sandbox --disable-gpu",
     "test": "node test/core-test.mjs"
   },
   "devDependencies": {
-    "electron": "^42.0.0"
-  }
+    "electron": "^32.3.1"
+  },
+  "directories": {
+    "test": "test"
+  },
+  "keywords": [],
+  "type": "commonjs"
 }

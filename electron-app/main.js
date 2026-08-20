@@ -4,6 +4,11 @@ const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
 const fs = require('fs/promises');
 const path = require('path');
 
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-gpu');
+app.commandLine.appendSwitch('disable-software-rasterizer');
+app.commandLine.appendSwitch('no-sandbox');
+
 const isDev = process.argv.includes('--dev');
 let mainWindow = null;
 
