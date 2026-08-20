@@ -9,7 +9,7 @@ Current Stable Version : **Version 2.0.0**
 There isn't a proper installation procedure yet. (The product is still in development)
 
 ## Preview
-![alt text](./images/unknown_025.png)
+![Intel 8085 simulator dashboard screenshot](./images/Pasted%20image.png)
 
 # Intel 8085 Processor
 ![alt text](./images/unknown_022.png)
